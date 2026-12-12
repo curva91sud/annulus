@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحميل حاسبة Annulus Volume</title>
+<meta name="theme-color" content="#1d2d3a">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:#1d2d3a;color:#eef3f6;font:16px/1.6 "IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+main{flex:1;width:100%;max-width:880px;margin:auto;padding:clamp(28px,6vw,64px) max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:16px;padding-bottom:22px;border-bottom:1px solid #2e4252}
+.brand img{width:84px;height:84px;background:#fff;border-radius:14px;padding:4px;flex:none}
+.brand strong{display:block;font-size:clamp(18px,2.6vw,22px);line-height:1.3}
+.brand span{color:#b5c4cf;font-family:"IBM Plex Sans",sans-serif;font-size:14px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.1;margin:26px 0 8px}
+.lead{color:#b5c4cf;margin:0 0 28px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:#24384a;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:24px;display:flex;align-items:center;gap:10px}
+.card svg{width:30px;height:30px;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:10px;font-weight:700;font-size:17px;text-decoration:none;color:#fff;background:#f26b1d}
+.btn.alt{background:#2f8fe0}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+ol{margin:0;padding-inline-start:1.3em;color:#d7e1e8;font-size:15px}
+li{margin-bottom:4px}
+small{color:#94a5b2;font-size:13px}
+footer{background:#0a1117;color:#b5c4cf;text-align:center;direction:ltr;font:15px "IBM Plex Sans",sans-serif;padding:18px}
+footer b{color:#eef3f6;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <img src="icon-192.png" alt="شعار شركة الخزائن للخدمات النفطية">
+    <div><strong>شركة الخزائن للخدمات النفطية ش.م.ع.م</strong><span>Al Khazain Oilfield Services</span></div>
+  </div>
+  <h1>حاسبة Annulus Volume</h1>
+  <p class="lead">اختر جهازك. التطبيق يعمل بدون إنترنت بعد التثبيت.</p>
+  <div class="cards">
+    <section class="card">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3ddc84" d="M6 18c0 .55.45 1 1 1h1v3.5a1.5 1.5 0 0 0 3 0V19h2v3.5a1.5 1.5 0 0 0 3 0V19h1c.55 0 1-.45 1-1V8H6zM3.5 8A1.5 1.5 0 0 0 2 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 3.5 8m17 0A1.5 1.5 0 0 0 19 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 20.5 8m-4.97-5.84 1.3-1.3a.5.5 0 0 0-.7-.71l-1.48 1.48A5.8 5.8 0 0 0 12 1c-.96 0-1.86.23-2.66.63L7.85.15a.5.5 0 0 0-.7.71l1.31 1.31A5.97 5.97 0 0 0 6 7h12c0-1.99-.97-3.75-2.47-4.84M10 5H9V4h1zm5 0h-1V4h1z"/></svg>أندرويد</h2>
+      <a class="btn" id="apk" href="https://github.com/curva91sud/annulus/releases/latest/download/Annulus-Volume.apk">تحميل ملف APK</a>
+      <ol>
+        <li>افتح الملف بعد التحميل.</li>
+        <li>وافق على "السماح بالتثبيت من هذا المصدر".</li>
+        <li>إذا ظهر تنبيه Play Protect اختر "تثبيت على أي حال".</li>
+      </ol>
+      <small>الإصدار 1.0 · حجم الملف 416 KB · أندرويد 6 أو أحدث</small>
+    </section>
+    <section class="card">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4cc2ff" d="M3 5.1 10.4 4v7.2H3zm0 13.8 7.4 1.1v-7.1H3zM11.3 3.9 21 2.5v8.7h-9.7zm0 16.2L21 21.5v-8.6h-9.7z"/></svg>ويندوز</h2>
+      <a class="btn alt" href="./index.html">فتح التطبيق</a>
+      <ol>
+        <li>افتح الرابط في متصفح Edge أو Chrome.</li>
+        <li>اضغط أيقونة التثبيت في شريط العنوان، أو من القائمة ⋯ اختر "التطبيقات" ثم "تثبيت هذا الموقع كتطبيق".</li>
+        <li>يظهر في قائمة ابدأ وسطح المكتب كتطبيق مستقل.</li>
+      </ol>
+      <small>يعمل أيضاً على الآيفون والماك من نفس الرابط.</small>
+    </section>
+  </div>
+</main>
+<footer>Developed by <b>Almonther Alamri</b></footer>
+</body>
+</html>
