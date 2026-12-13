@@ -210,6 +210,12 @@ let hist=[];
 const $=id=>document.getElementById(id);
 const f2=x=>x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fl=x=>x?(+x.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2}):'';
+// Numbers only: Arabic digits become 0-9, everything except digits, one "." and thousands "," is removed.
+const numOnly=s=>{s=s.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٫]/g,'.').replace(/[^0-9.,]/g,'');const i=s.indexOf('.');return i<0?s:s.slice(0,i+1)+s.slice(i+1).replace(/[.,]/g,'')};
+document.addEventListener('input',e=>{const el=e.target;if(el.tagName!=='INPUT'||el.inputMode!=='decimal')return;
+  const v=el.value,c=numOnly(v);if(c===v)return;
+  const pos=numOnly(v.slice(0,el.selectionStart??v.length)).length;el.value=c;try{el.setSelectionRange(pos,pos)}catch(_){}
+  toast('الأرقام فقط',1200)},true);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const push=()=>{hist.push(JSON.stringify(st));if(hist.length>50)hist.shift();$('undo').disabled=false};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
