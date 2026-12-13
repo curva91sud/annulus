@@ -36,7 +36,8 @@ header p{margin:0;color:#b5c4cf;max-width:62ch}
 svg.well{width:100%;height:auto;display:block}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#2e4252;border-radius:10px 10px 0 0;overflow:hidden}
 .fig{background:#24384a;padding:14px 16px}
-.fig b{display:block;font:600 clamp(26px,3.4vw,40px)/1.05 "IBM Plex Sans",sans-serif;direction:ltr;text-align:right}
+.fig b{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:0 5px;font:600 clamp(26px,3.4vw,40px)/1.05 "IBM Plex Sans",sans-serif;direction:ltr}
+.fig b em{font:400 14px/1 "IBM Plex Sans",sans-serif;font-style:normal;color:#b5c4cf}
 .fig small{display:block;color:#b5c4cf;font-size:14px;direction:ltr;text-align:right}
 .fig span{font-size:14px;color:#d7e1e8}
 .fig.a b{color:#ff9a5c}.fig.p b{color:#7cc0ff}
@@ -44,14 +45,16 @@ svg.well{width:100%;height:auto;display:block}
 .quick .go{grid-column:1/-1}
 fieldset{border:1px solid #40576a;border-radius:10px;padding:6px 10px 10px;margin:0;display:grid;gap:6px;color:#c9d5dd}
 legend{padding:0 6px;font-weight:600;color:#eef3f6}
-legend small{font-weight:400;color:#b5c4cf;font-size:13px}
+legend small{font-weight:400;color:#b5c4cf;font-size:14px}
 .qrows{display:grid;gap:6px}
-.qr{display:grid;grid-template-columns:3.4em minmax(0,1.1fr) minmax(0,1fr) 40px;gap:6px;align-items:center}
+.qr{display:grid;grid-template-columns:3.4em minmax(0,1.1fr) minmax(0,1fr) 44px;gap:6px;align-items:center}
 .qr select{direction:ltr;text-align:left}
-.fr{font-size:13px;color:#94a5b2;text-align:center;white-space:nowrap}
+.fr{font-size:14px;color:#94a5b2;text-align:center;white-space:nowrap}
 .quick .x{padding:0;min-width:0;background:transparent;border-color:#40576a;color:#c9d5dd;font-size:20px;font-weight:400}
 .quick .x:disabled{opacity:.3;cursor:default}
-.quick .add{background:transparent;border:1px dashed #40576a;color:#c9d5dd;min-height:40px;font-weight:400}
+.quick .add{background:transparent;border:1px dashed #40576a;color:#c9d5dd;min-height:44px;font-weight:400}
+.quick input.bad{border-color:#ff8a80;box-shadow:0 0 0 1px #ff8a80}
+.ferr{margin:0;color:#ffb4ab;font-size:14px;line-height:1.4}
 .quick .add:disabled{display:none}
 label{display:block;font-size:14px;color:inherit}
 .quick label{color:#c9d5dd}
@@ -75,22 +78,36 @@ th{font-size:14px;font-weight:600;color:var(--mute);text-align:start;padding:8px
 td{padding:6px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}
 td.n,th.n{text-align:left;direction:ltr;font-family:"IBM Plex Sans",sans-serif}
 td.sz{font-weight:600;direction:ltr;text-align:right;font-family:"IBM Plex Sans",sans-serif}
-td input{width:96px;min-height:40px}
+td input{width:96px;min-height:44px}
 tr.on{background:color-mix(in srgb,var(--or) 9%,transparent)}
 tbody.pipe tr.on{background:color-mix(in srgb,var(--bl) 10%,transparent)}
 tr.tot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700;padding-block:12px}
-.flag{color:var(--warn);font-size:13px;font-weight:600;margin-inline-start:6px;cursor:help}
+button.flag{color:var(--warn);background:transparent;border:0;padding:0;min-width:44px;min-height:44px;margin-block:-10px;font-size:16px;font-weight:700;vertical-align:middle}
+.flagk{color:var(--warn);font-weight:700}
+.phone{display:none}
 .note{font-size:14px;color:var(--mute);max-width:80ch}
 .grand{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:baseline;border-top:4px solid var(--or);margin-top:26px;padding-top:14px}
 .grand b{font:600 clamp(30px,4vw,44px)/1 "IBM Plex Sans",sans-serif;direction:ltr;display:inline-block}
 .grand span{color:var(--mute);font-size:15px;margin-inline-start:6px}
 .foot{background:var(--band);color:#b5c4cf;direction:ltr;text-align:center;font:15px/1.4 "IBM Plex Sans",sans-serif;padding-block:18px}.foot b{color:#eef3f6;font-weight:600}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.5;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}svg.well{max-height:300px}}
-@media(max-width:600px){.quick{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:minmax(0,1fr)}
-table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--rule)}}
+@media(max-width:600px){
+.top{display:flex;flex-direction:column;margin-top:14px}.top>div{order:1}svg.well{order:2;max-height:190px}
+.brand{margin-bottom:14px;padding-bottom:12px}
+.quick{grid-template-columns:minmax(0,1fr)}
+.fig{padding:10px 8px}.fig span,.fig small{font-size:13px}.fig b{font-size:20px}.fig b em{font-size:13px}
+.phone{display:inline-flex;align-items:center}
+table{font-size:14px}.stack thead{display:none}
+.stack tr{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:2px 10px;align-items:center;padding-block:8px;border-bottom:1px solid var(--rule)}
+.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start;white-space:normal;grid-column:1/-1}
+.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}
+.stack td.sz,.stack td.inp{grid-column:auto;padding-inline-start:0}.stack td.sz::before,.stack td.inp::before{content:none}
+.stack td.inp input{width:100%}
+.stack td:empty,.stack td.ref{display:none}body.refs .stack td.ref:not(:empty){display:flow-root}
+.stack tr.tot{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -102,15 +119,15 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <svg class="well" id="well" direction="ltr" style="direction:ltr" viewBox="0 0 400 300" role="img" aria-label="رسم للبئر يوضح الـ Casing والـ Tubing والـ Annulus"></svg>
     <div>
       <div class="figs">
-        <div class="fig p"><span>Total pipe</span><b id="tp">0.00</b><small id="tpm">0.00 m³</small></div>
-        <div class="fig a"><span>Total annulus</span><b id="ta">0.00</b><small id="tam">0.00 m³</small></div>
-        <div class="fig"><span>Total hole</span><b id="th">0.00</b><small id="thm">0.00 m³</small></div>
+        <div class="fig p"><span>Total pipe</span><b><span id="tp">0.00</span><em>bbl</em></b><small id="tpm">0.00 m³</small></div>
+        <div class="fig a"><span>Total annulus</span><b><span id="ta">0.00</span><em>bbl</em></b><small id="tam">0.00 m³</small></div>
+        <div class="fig"><span>Total hole</span><b><span id="th">0.00</span><em>bbl</em></b><small id="thm">0.00 m³</small></div>
       </div>
       <form class="quick" id="quick">
         <fieldset><legend>Casing <small>· إلى عمق (<span class="qu">ft</span>)</small></legend><div class="qrows" id="qc"></div><button type="button" class="add" id="qca">+ إضافة Casing</button></fieldset>
         <fieldset><legend>Tubing <small>· إلى عمق (<span class="qu">ft</span>)</small></legend><div class="qrows" id="qt"></div><button type="button" class="add" id="qta">+ إضافة Tubing</button></fieldset>
         <button class="go" type="submit">إدخال سريع</button>
-        <p class="qmsg" id="qmsg">الأرقام الكبيرة بالبرميل (bbl)، وتحتها بالمتر المكعب.</p>
+        <p class="qmsg" id="qmsg" aria-live="polite">اكتب العمق ثم اضغط إدخال سريع.</p>
       </form>
     </div>
   </div>
@@ -126,12 +143,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       </span>
     </div>
     <div class="tools">
+      <button type="button" id="refs" class="phone" aria-pressed="false">عرض المعاملات</button>
       <button type="button" id="copy">نسخ الملخص</button>
       <button type="button" id="undo" disabled>تراجع</button>
       <button type="button" id="clear">مسح الكل</button>
     </div>
   </div>
 
+  <p class="note"><span class="flagk">≠</span> بجانب أي مقاس تعني أن معاملاته في الملف غير متطابقة. اضغط عليها لمعرفة السبب.</p>
   <h2><i style="background:var(--bl)"></i>Pipe volume</h2>
   <div class="scroll"><table class="stack">
     <thead><tr><th>TBG size</th><th class="lh">Length (ft)</th><th class="n lo">Length (m)</th><th class="n">Vol bbl</th><th class="n">Vol m³</th><th class="n">Cap bbl/ft</th><th class="n">Cap m³/m</th><th class="n">lb/ft</th><th class="n">kg/m</th></tr></thead>
@@ -149,7 +168,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div><b id="g2">0.00</b><span>m³</span></div>
   </div>
   <p class="note">التحويل بين القدم والمتر كما في الملف: m = ft ÷ 3.28. الحجم بالمتر المكعب = معامل m³/m × الطول بالمتر، والحجم بالبرميل = معامل bbl/ft × الطول بالقدم.
-  <span class="flag">≠</span> تعني أن معامل البرميل في الملف لا يساوي معامل المتر المكعب بعد التحويل (فرق أكبر من 5%)، فيختلف ناتج العمودين في هذا السطر.</p>
+  <span class="flagk">≠</span> تعني أن معامل البرميل في الملف لا يساوي معامل المتر المكعب بعد التحويل (فرق أكبر من 5%)، فيختلف ناتج العمودين في هذا السطر.</p>
 </div></main>
 <footer class="band foot"><div class="in">Developed by <b>Almonther Alamri</b></div></footer>
 <div class="toast" id="toast" role="status"></div>
@@ -195,11 +214,12 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const push=()=>{hist.push(JSON.stringify(st));if(hist.length>50)hist.shift();$('undo').disabled=false};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 
-const row=(r,k,i)=>`<tr id="r-${k}${i}"><td class="sz">${esc(r.s)}${r.bad?'<span class="flag" title="معامل bbl/ft لا يطابق معامل m³/m بعد التحويل">≠</span>':''}</td>
-<td><input id="L-${k}${i}" data-k="${k}" data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="Length ${esc(r.s)}"></td>
+const FLAGMSG='معامل bbl/ft في هذا السطر لا يساوي معامل m³/m بعد التحويل (فرق أكبر من 5%)، فيختلف ناتج البرميل عن ناتج المتر المكعب.';
+const row=(r,k,i)=>`<tr id="r-${k}${i}"><td class="sz">${esc(r.s)}${r.bad?`<button type="button" class="flag" aria-label="سبب التنبيه في ${esc(r.s)}">≠</button>`:''}</td>
+<td class="inp"><input id="L-${k}${i}" data-k="${k}" data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="Length ${esc(r.s)}"></td>
 <td class="n" id="o-${k}${i}"></td><td class="n" id="b-${k}${i}"></td><td class="n" id="v-${k}${i}"></td>
-<td class="n">${r.bb}</td><td class="n">${r.m3}</td><td class="n">${r.lb}</td><td class="n">${r.kg||''}</td></tr>`;
-const tot=k=>`<tr class="tot"><td>${k==='p'?'Total pipe':'Total annulus'}</td><td></td><td></td><td class="n" id="tb-${k}"></td><td class="n" id="tv-${k}"></td><td></td><td></td><td></td><td></td></tr>`;
+<td class="n ref">${r.bb}</td><td class="n ref">${r.m3}</td><td class="n ref">${r.lb}</td><td class="n ref">${r.kg||''}</td></tr>`;
+const tot=k=>`<tr class="tot"><td class="sz">${k==='p'?'Total pipe':'Total annulus'}</td><td></td><td></td><td class="n" id="tb-${k}"></td><td class="n" id="tv-${k}"></td><td></td><td></td><td></td><td></td></tr>`;
 $('pb').innerHTML=PIPE.map((r,i)=>row(r,'p',i)).join('')+tot('p');
 $('ab').innerHTML=ANN.map((r,i)=>row(r,'a',i)).join('')+tot('a');
 const inputs=[...document.querySelectorAll('td input')];
@@ -277,8 +297,20 @@ function renderQ(){
 }
 function froms(){for(const k of ['c','t'])st.q[k].forEach((r,i)=>{$('fr-'+k+i).textContent='من '+(fl(toU(i?st.q[k][i-1].d:0))||'0')})}
 const qf=$('quick');
+function clearErr(){
+  const old=$('qerr');if(old)old.remove();
+  for(const el of qf.querySelectorAll('input.bad')){el.classList.remove('bad');el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')}
+}
+function showErr(k,i,msg){
+  clearErr();const el=$('qd-'+k+i);
+  const p=document.createElement('p');p.className='ferr';p.id='qerr';p.textContent=msg;
+  el.closest('.qr').after(p);
+  el.classList.add('bad');el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby','qerr');
+  $('qmsg').textContent='صحّح الحقل المحدد: '+msg;el.focus();
+}
 qf.addEventListener('input',e=>{
   const el=e.target,k=el.dataset.k,i=+el.dataset.i;if(!k)return;
+  if(el.classList.contains('bad'))clearErr();
   if(el.tagName==='SELECT')st.q[k][i].s=el.value;
   else{const v=parseFloat(el.value.replace(/,/g,''));st.q[k][i].d=v>0?toFt(v):0;froms()}
   save();
@@ -290,12 +322,13 @@ qf.addEventListener('click',e=>{
 });
 qf.addEventListener('submit',e=>{
   e.preventDefault();
-  const secs=k=>{let top=0;const out=[];for(const r of st.q[k]){if(!(r.d>0))continue;
-    if(r.d<=top)return{err:`عمق ${QN[k]} ${inch(r.s)} لازم يكون أكبر من ${fl(toU(top))} ${st.u}.`};
+  clearErr();
+  const secs=k=>{let top=0;const out=[];for(const [i,r] of st.q[k].entries()){if(!(r.d>0))continue;
+    if(r.d<=top)return{err:`عمق ${QN[k]} ${inch(r.s)} لازم يكون أكبر من ${fl(toU(top))} ${st.u}.`,k,i};
     out.push({s:r.s,a:top,b:r.d});top=r.d}return{out}};
-  const C=secs('c'),T=secs('t'),err=C.err||T.err;
-  if(err){$('qmsg').textContent=err;return}
-  if(!C.out.length&&!T.out.length){$('qmsg').textContent='اكتب العمق أولاً.';$('qd-c0').focus();return}
+  const C=secs('c'),T=secs('t'),E=C.err?C:T.err?T:null;
+  if(E){showErr(E.k,E.i,E.err);return}
+  if(!C.out.length&&!T.out.length){showErr('c',0,'اكتب العمق أولاً.');return}
   push();st.p=st.p.map(()=>0);st.a=st.a.map(()=>0);
   for(const s of T.out)st.p[TUB.indexOf(s.s)]+=s.b-s.a;
   const cmax=C.out.length?C.out[C.out.length-1].b:0,miss=[];
@@ -308,7 +341,7 @@ qf.addEventListener('submit',e=>{
     st.a[ai]+=b-a;
   }
   fillInputs();const R=calc();
-  let msg=`تم: Pipe ${f2(R.p.b)} bbl · Annulus ${f2(R.a.b)} bbl.`;
+  let msg=`تم: Pipe ${f2(R.p.b)} bbl · Annulus ${f2(R.a.b)} bbl · Total hole ${f2(R.p.b+R.a.b)} bbl.`;
   if(T.out.length&&T.out[T.out.length-1].b>cmax&&C.out.length)msg+=' تنبيه: الـ Tubing أعمق من الـ Casing، والجزء الأعمق ما انحسب له Annulus.';
   if(miss.length)msg+=' غير موجود في الجدول (ما انحسب): '+miss.join('، ')+'.';
   $('qmsg').textContent=msg;
@@ -317,7 +350,9 @@ $('uft').onclick=()=>{st.u='ft';fillInputs();calc()};
 $('um').onclick=()=>{st.u='m';fillInputs();calc()};
 $('undo').onclick=()=>{const s=hist.pop();if(s){st=JSON.parse(s);fillInputs();calc()}$('undo').disabled=!hist.length};
 $('clear').onclick=()=>{push();st.p=st.p.map(()=>0);st.a=st.a.map(()=>0);st.q=defQ();$('qmsg').textContent='';fillInputs();calc();toast('تم المسح. اضغط تراجع للاستعادة.')};
-function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2200)}
+function toast(t,ms=2200){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),ms)}
+document.addEventListener('click',e=>{if(e.target.closest('button.flag'))toast(FLAGMSG,7000)});
+$('refs').onclick=()=>{const on=document.body.classList.toggle('refs');$('refs').setAttribute('aria-pressed',on);$('refs').textContent=on?'إخفاء المعاملات':'عرض المعاملات'};
 $('copy').onclick=async()=>{
   const T=calc(),L=[];
   const add=(list,k)=>list.forEach((r,i)=>{const ft=st[k][i];if(ft)L.push(`${r.s}: ${fl(ft)} ft (${fl(ft/F)} m) = ${f2(r.m3*ft/F)} m3 / ${f2(r.bb*ft)} bbl`)});
