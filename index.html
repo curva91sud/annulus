@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Al Khazain - Annulus Volume</title>
-<meta name="claude:search" content="حاسبة شركة الخزائن للخدمات النفطية (Al Khazain Oilfield Services) لحجم الأنابيب والـ Annulus، بشعار الشركة في الأعلى وسطر المطوّر في الأسفل. حاسبة لحجم الأنابيب والـ Annulus في البئر: تختار مقاس الـ Casing والـ Tubing وتدخل العمق بالقدم أو المتر فيحسب الحجم بالمتر المكعب والبرميل. Annulus and pipe volume calculator for well casing and tubing strings, with a well schematic, capacity tables in L/m and bbl/ft, and totals for pipe, annulus and whole hole.">
+<meta name="claude:search" content="حاسبة شركة الخزائن للخدمات النفطية (Al Khazain Oilfield Services) لحجم الأنابيب والـ Annulus، فيها إدخال سريع لحد 3 أقسام Casing و3 أقسام Tubing كل قسم إلى عمقه، بشعار الشركة في الأعلى وسطر المطوّر في الأسفل. حاسبة لحجم الأنابيب والـ Annulus في البئر: تختار مقاس الـ Casing والـ Tubing وتدخل العمق بالقدم أو المتر فيحسب الحجم بالمتر المكعب والبرميل. Annulus and pipe volume calculator for well casing and tubing strings, with a well schematic, capacity tables in L/m and bbl/ft, and totals for pipe, annulus and whole hole.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2d3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -40,7 +40,19 @@ svg.well{width:100%;height:auto;display:block}
 .fig small{display:block;color:#b5c4cf;font-size:14px;direction:ltr;text-align:right}
 .fig span{font-size:14px;color:#d7e1e8}
 .fig.a b{color:#ff9a5c}.fig.p b{color:#7cc0ff}
-.quick{background:#24384a;margin-top:1px;padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end}
+.quick{background:#24384a;margin-top:1px;padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.quick .go{grid-column:1/-1}
+fieldset{border:1px solid #40576a;border-radius:10px;padding:6px 10px 10px;margin:0;display:grid;gap:6px;color:#c9d5dd}
+legend{padding:0 6px;font-weight:600;color:#eef3f6}
+legend small{font-weight:400;color:#b5c4cf;font-size:13px}
+.qrows{display:grid;gap:6px}
+.qr{display:grid;grid-template-columns:3.4em minmax(0,1.1fr) minmax(0,1fr) 40px;gap:6px;align-items:center}
+.qr select{direction:ltr;text-align:left}
+.fr{font-size:13px;color:#94a5b2;text-align:center;white-space:nowrap}
+.quick .x{padding:0;min-width:0;background:transparent;border-color:#40576a;color:#c9d5dd;font-size:20px;font-weight:400}
+.quick .x:disabled{opacity:.3;cursor:default}
+.quick .add{background:transparent;border:1px dashed #40576a;color:#c9d5dd;min-height:40px;font-weight:400}
+.quick .add:disabled{display:none}
 label{display:block;font-size:14px;color:inherit}
 .quick label{color:#c9d5dd}
 select,input{font:inherit;font-size:16px;min-height:44px;width:100%;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:6px 10px}
@@ -77,7 +89,7 @@ tr.tot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700;paddin
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}svg.well{max-height:300px}}
-@media(max-width:600px){.quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quick .go{grid-column:1/-1}.figs{grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){.quick{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:minmax(0,1fr)}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--rule)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -95,9 +107,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <div class="fig"><span>Total hole</span><b id="th">0.00</b><small id="thm">0.00 m³</small></div>
       </div>
       <form class="quick" id="quick">
-        <div><label for="qc">Casing</label><select id="qc"></select></div>
-        <div><label for="qt">Tubing</label><select id="qt"></select></div>
-        <div><label for="qd" id="qdl">العمق (ft)</label><input id="qd" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        <fieldset><legend>Casing <small>· إلى عمق (<span class="qu">ft</span>)</small></legend><div class="qrows" id="qc"></div><button type="button" class="add" id="qca">+ إضافة Casing</button></fieldset>
+        <fieldset><legend>Tubing <small>· إلى عمق (<span class="qu">ft</span>)</small></legend><div class="qrows" id="qt"></div><button type="button" class="add" id="qta">+ إضافة Tubing</button></fieldset>
         <button class="go" type="submit">إدخال سريع</button>
         <p class="qmsg" id="qmsg">الأرقام الكبيرة بالبرميل (bbl)، وتحتها بالمتر المكعب.</p>
       </form>
@@ -198,7 +209,7 @@ function fillInputs(){
   for(const th of document.querySelectorAll('th.lh'))th.textContent='Length ('+st.u+')';
   for(const th of document.querySelectorAll('th.lo'))th.textContent='Length ('+(st.u==='ft'?'m':'ft')+')';
   $('uft').setAttribute('aria-pressed',st.u==='ft');$('um').setAttribute('aria-pressed',st.u==='m');
-  $('qdl').textContent='العمق ('+st.u+')';
+  renderQ();
 }
 function calc(){
   const T={};
@@ -219,7 +230,7 @@ function calc(){
   draw(T);save();return T;
 }
 function draw(T){
-  const pd=Math.max(0,...st.p),ad=Math.max(0,...st.a),d=Math.max(pd,ad);
+  const sum=a=>a.reduce((x,y)=>x+(y||0),0),pd=sum(st.p),ad=sum(st.a),d=Math.max(pd,ad);
   const top=40,bot=280,H=bot-top,ty=top+(d?H*Math.min(pd/d,1):H*.8),cy=top+(d?H*Math.min(ad/d,1):H);
   const depth=d?f2(st.u==='ft'?d:d/F)+' '+st.u:'';
   $('well').innerHTML=`
@@ -239,36 +250,73 @@ function draw(T){
    ${d?`<line x1="20" y1="${top}" x2="20" y2="${Math.max(ty,cy)}" stroke="#b5c4cf" stroke-dasharray="3 3"/><text x="26" y="${Math.max(ty,cy)-6}" font-size="12" fill="#d7e1e8" transform="rotate(-90 26 ${Math.max(ty,cy)-6})">${depth}</text>`:''}
   </g>`;
 }
-function setLen(el){
-  const v=parseFloat(el.value.replace(/,/g,''));const x=isFinite(v)&&v>0?v:0;
-  const ft=st.u==='ft'?x:x*F;const k=el.dataset.k,i=+el.dataset.i;
-  if(Math.abs((st[k][i]||0)-ft)<1e-9)return;
-  push();st[k][i]=ft;calc();
-}
 for(const el of inputs){
   el.addEventListener('input',()=>{const v=parseFloat(el.value.replace(/,/g,''));const x=isFinite(v)&&v>0?v:0;st[el.dataset.k][+el.dataset.i]=st.u==='ft'?x:x*F;calc()});
   el.addEventListener('focus',()=>{el.dataset.prev=JSON.stringify(st);el.select()});
   el.addEventListener('change',()=>{if(el.dataset.prev&&el.dataset.prev!==JSON.stringify(st)){hist.push(el.dataset.prev);$('undo').disabled=false}});
   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const j=inputs.indexOf(el)+(e.key==='ArrowUp'?-1:1);if(inputs[j])inputs[j].focus();else el.blur()}});
 }
-// quick entry
-const cas=[...new Set(ANN.map(r=>r.c))];
-$('qc').innerHTML=cas.map(c=>`<option value="${esc(c)}">${esc(c)}"</option>`).join('');
-const fillT=()=>{const c=$('qc').value;$('qt').innerHTML=ANN.map((r,i)=>r.c===c?`<option value="${i}">${r.t?esc(r.t.replace(/^(\d+(?: \d\/\d)?)/,'$1"')):'بدون Tubing'}</option>`:'').join('')};
-$('qc').addEventListener('change',fillT);$('qc').value='9 5/8';fillT();
-$('quick').addEventListener('submit',e=>{
-  e.preventDefault();const v=parseFloat($('qd').value.replace(/,/g,''));
-  if(!(v>0)){$('qmsg').textContent='اكتب العمق أولاً.';$('qd').focus();return}
-  const ft=st.u==='ft'?v:v*F,ai=+$('qt').value,r=ANN[ai];
-  push();st.a[ai]=ft;let msg='تم: '+r.s;
-  if(r.t){const pi=PIPE.findIndex(p=>p.t===r.t);if(pi>=0){st.p[pi]=ft;msg+=' + Pipe '+PIPE[pi].s}}
-  fillInputs();calc();$('qmsg').textContent=msg+' = '+fl(v)+' '+st.u;
-  $('r-a'+ai).scrollIntoView({block:'nearest'});
+// quick entry: up to 3 casing and 3 tubing sections, each from the previous depth down to its own depth (ft stored)
+const CAS=[...new Set(ANN.map(r=>r.c))],TUB=PIPE.map(p=>p.t),MAXQ=3;
+const inch=t=>t.replace(/^(\d+(?: \d\/\d)?)/,'$1"');
+const defQ=()=>({c:[{s:'9 5/8',d:0}],t:[{s:'4 1/2',d:0}]});
+if(!st.q||!st.q.c||!st.q.t)st.q=defQ();
+const toU=ft=>st.u==='ft'?ft:ft/F,toFt=v=>st.u==='ft'?v:v*F;
+const QN={c:'Casing',t:'Tubing'};
+function renderQ(){
+  for(const k of ['c','t']){
+    const list=st.q[k],opts=k==='c'?CAS:TUB;
+    $('q'+k).innerHTML=list.map((r,i)=>`<div class="qr"><span class="fr" id="fr-${k}${i}"></span>
+<select id="qs-${k}${i}" data-k="${k}" data-i="${i}" aria-label="${QN[k]} ${i+1}">${opts.map(o=>`<option value="${esc(o)}"${o===r.s?' selected':''}>${esc(inch(o))}</option>`).join('')}</select>
+<input id="qd-${k}${i}" data-k="${k}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="إلى عمق" aria-label="${QN[k]} ${i+1} إلى عمق" value="${fl(toU(r.d))}">
+<button type="button" class="x" data-k="${k}" data-i="${i}" aria-label="حذف ${QN[k]} ${i+1}"${list.length<2?' disabled':''}>×</button></div>`).join('');
+    $('q'+k+'a').disabled=list.length>=MAXQ;
+  }
+  for(const el of document.querySelectorAll('.qu'))el.textContent=st.u;
+  froms();
+}
+function froms(){for(const k of ['c','t'])st.q[k].forEach((r,i)=>{$('fr-'+k+i).textContent='من '+(fl(toU(i?st.q[k][i-1].d:0))||'0')})}
+const qf=$('quick');
+qf.addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.k,i=+el.dataset.i;if(!k)return;
+  if(el.tagName==='SELECT')st.q[k][i].s=el.value;
+  else{const v=parseFloat(el.value.replace(/,/g,''));st.q[k][i].d=v>0?toFt(v):0;froms()}
+  save();
+});
+qf.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.type==='submit')return;
+  if(b.classList.contains('add')){const k=b.id[1],l=st.q[k];if(l.length<MAXQ){l.push({s:l[l.length-1].s,d:0});renderQ();$('qd-'+k+(l.length-1)).focus()}}
+  else if(b.classList.contains('x')){st.q[b.dataset.k].splice(+b.dataset.i,1);renderQ();save()}
+});
+qf.addEventListener('submit',e=>{
+  e.preventDefault();
+  const secs=k=>{let top=0;const out=[];for(const r of st.q[k]){if(!(r.d>0))continue;
+    if(r.d<=top)return{err:`عمق ${QN[k]} ${inch(r.s)} لازم يكون أكبر من ${fl(toU(top))} ${st.u}.`};
+    out.push({s:r.s,a:top,b:r.d});top=r.d}return{out}};
+  const C=secs('c'),T=secs('t'),err=C.err||T.err;
+  if(err){$('qmsg').textContent=err;return}
+  if(!C.out.length&&!T.out.length){$('qmsg').textContent='اكتب العمق أولاً.';$('qd-c0').focus();return}
+  push();st.p=st.p.map(()=>0);st.a=st.a.map(()=>0);
+  for(const s of T.out)st.p[TUB.indexOf(s.s)]+=s.b-s.a;
+  const cmax=C.out.length?C.out[C.out.length-1].b:0,miss=[];
+  const cuts=[...new Set([0,...C.out.map(s=>s.b),...T.out.map(s=>s.b)])].sort((x,y)=>x-y);
+  for(let j=1;j<cuts.length;j++){
+    const a=cuts[j-1],b=cuts[j];if(b>cmax)break;
+    const c=C.out.find(s=>a>=s.a&&b<=s.b),t=T.out.find(s=>a>=s.a&&b<=s.b);
+    const ai=ANN.findIndex(r=>r.c===c.s&&r.t===(t?t.s:''));
+    if(ai<0){miss.push(`${inch(c.s)} / ${t?inch(t.s):'بدون Tubing'} من ${fl(toU(a))||0} إلى ${fl(toU(b))}`);continue}
+    st.a[ai]+=b-a;
+  }
+  fillInputs();const R=calc();
+  let msg=`تم: Pipe ${f2(R.p.b)} bbl · Annulus ${f2(R.a.b)} bbl.`;
+  if(T.out.length&&T.out[T.out.length-1].b>cmax&&C.out.length)msg+=' تنبيه: الـ Tubing أعمق من الـ Casing، والجزء الأعمق ما انحسب له Annulus.';
+  if(miss.length)msg+=' غير موجود في الجدول (ما انحسب): '+miss.join('، ')+'.';
+  $('qmsg').textContent=msg;
 });
 $('uft').onclick=()=>{st.u='ft';fillInputs();calc()};
 $('um').onclick=()=>{st.u='m';fillInputs();calc()};
 $('undo').onclick=()=>{const s=hist.pop();if(s){st=JSON.parse(s);fillInputs();calc()}$('undo').disabled=!hist.length};
-$('clear').onclick=()=>{push();st.p=st.p.map(()=>0);st.a=st.a.map(()=>0);fillInputs();calc();toast('تم المسح. اضغط تراجع للاستعادة.')};
+$('clear').onclick=()=>{push();st.p=st.p.map(()=>0);st.a=st.a.map(()=>0);st.q=defQ();$('qmsg').textContent='';fillInputs();calc();toast('تم المسح. اضغط تراجع للاستعادة.')};
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2200)}
 $('copy').onclick=async()=>{
   const T=calc(),L=[];
