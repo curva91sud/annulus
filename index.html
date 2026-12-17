@@ -269,20 +269,26 @@ function draw(T){
   </g>`;
 }
 // quick entry: up to 3 casing and 3 tubing sections, each from the previous depth down to its own depth (ft stored)
-const CAS=[...new Set(ANN.map(r=>r.c))],TUB=PIPE.map(p=>p.t),MAXQ=3;
+// size in inches from "9 5/8" etc.
+const sz=t=>{const m=/^(\d+)(?: (\d)\/(\d))?/.exec(t);return m?+m[1]+(m[2]?m[2]/m[3]:0):0};
+const CAS=[...new Set(ANN.map(r=>r.c))].sort((x,y)=>sz(y)-sz(x)),TUB=PIPE.map(p=>p.t),MAXQ=3;
 const inch=t=>t.replace(/^(\d+(?: \d\/\d)?)/,'$1"');
+// each casing row must be smaller than the row before it
+const casOpts=i=>i?CAS.filter(o=>sz(o)<sz(st.q.c[i-1].s)):CAS;
+function normC(){const l=st.q.c;for(let i=1;i<l.length;i++){const o=casOpts(i);if(!o.length){l.length=i;break}if(!o.includes(l[i].s))l[i].s=o[0]}}
 const defQ=()=>({c:[{s:'9 5/8',d:0}],t:[{s:'4 1/2',d:0}]});
 if(!st.q||!st.q.c||!st.q.t)st.q=defQ();
+normC();
 const toU=ft=>st.u==='ft'?ft:ft/F,toFt=v=>st.u==='ft'?v:v*F;
 const QN={c:'Casing',t:'Tubing'};
 function renderQ(){
   for(const k of ['c','t']){
-    const list=st.q[k],opts=k==='c'?CAS:TUB;
+    const list=st.q[k],opts=i=>k==='c'?casOpts(i):TUB;
     $('q'+k).innerHTML=list.map((r,i)=>`<div class="qr"><span class="fr" id="fr-${k}${i}"></span>
-<select id="qs-${k}${i}" data-k="${k}" data-i="${i}" aria-label="${QN[k]} ${i+1}">${opts.map(o=>`<option value="${esc(o)}"${o===r.s?' selected':''}>${esc(inch(o))}</option>`).join('')}</select>
+<select id="qs-${k}${i}" data-k="${k}" data-i="${i}" aria-label="${QN[k]} ${i+1}">${opts(i).map(o=>`<option value="${esc(o)}"${o===r.s?' selected':''}>${esc(inch(o))}</option>`).join('')}</select>
 <input id="qd-${k}${i}" data-k="${k}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="إلى عمق" aria-label="${QN[k]} ${i+1} إلى عمق" value="${fl(toU(r.d))}">
 <button type="button" class="x" data-k="${k}" data-i="${i}" aria-label="حذف ${QN[k]} ${i+1}"${list.length<2?' disabled':''}>×</button></div>`).join('');
-    $('q'+k+'a').disabled=list.length>=MAXQ;
+    $('q'+k+'a').disabled=list.length>=MAXQ||(k==='c'&&!casOpts(list.length).length);
   }
   for(const el of document.querySelectorAll('.qu'))el.textContent=st.u;
   froms();
@@ -303,13 +309,13 @@ function showErr(k,i,msg){
 qf.addEventListener('input',e=>{
   const el=e.target,k=el.dataset.k,i=+el.dataset.i;if(!k)return;
   if(el.classList.contains('bad'))clearErr();
-  if(el.tagName==='SELECT')st.q[k][i].s=el.value;
+  if(el.tagName==='SELECT'){st.q[k][i].s=el.value;if(k==='c'&&i<st.q.c.length-1){normC();renderQ();$('qs-c'+i).focus()}}
   else{const v=parseFloat(el.value.replace(/,/g,''));st.q[k][i].d=v>0?toFt(v):0;froms()}
   save();
 });
 qf.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.type==='submit')return;
-  if(b.classList.contains('add')){const k=b.id[1],l=st.q[k];if(l.length<MAXQ){l.push({s:l[l.length-1].s,d:0});renderQ();$('qd-'+k+(l.length-1)).focus()}}
+  if(b.classList.contains('add')){const k=b.id[1],l=st.q[k];const o=k==='c'?casOpts(l.length):TUB;if(l.length<MAXQ&&o.length){l.push({s:k==='c'?o[0]:l[l.length-1].s,d:0});renderQ();$('qd-'+k+(l.length-1)).focus()}}
   else if(b.classList.contains('x')){st.q[b.dataset.k].splice(+b.dataset.i,1);renderQ();save()}
 });
 qf.addEventListener('submit',e=>{
