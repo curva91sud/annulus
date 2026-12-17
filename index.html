@@ -309,7 +309,7 @@ function showErr(k,i,msg){
 qf.addEventListener('input',e=>{
   const el=e.target,k=el.dataset.k,i=+el.dataset.i;if(!k)return;
   if(el.classList.contains('bad'))clearErr();
-  if(el.tagName==='SELECT'){st.q[k][i].s=el.value;if(k==='c'&&i<st.q.c.length-1){normC();renderQ();$('qs-c'+i).focus()}}
+  if(el.tagName==='SELECT'){st.q[k][i].s=el.value;if(k==='c'){normC();renderQ();$('qs-c'+i).focus()}}
   else{const v=parseFloat(el.value.replace(/,/g,''));st.q[k][i].d=v>0?toFt(v):0;froms()}
   save();
 });
