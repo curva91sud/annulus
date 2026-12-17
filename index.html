@@ -281,11 +281,18 @@ if(!st.q||!st.q.c||!st.q.t)st.q=defQ();
 normC();
 const toU=ft=>st.u==='ft'?ft:ft/F,toFt=v=>st.u==='ft'?v:v*F;
 const QN={c:'Casing',t:'Tubing'};
+// tubing must be smaller than the casing it starts in (by depth; first casing when no depths yet)
+function casFor(i){const top=i?st.q.t[i-1].d:0,c=st.q.c;if(!c.some(r=>r.d>0))return c[0].s;const r=c.find(r=>r.d>top);return(r||c[c.length-1]).s}
+const tubOpts=i=>{const m=sz(casFor(i));return TUB.filter(o=>sz(o)<m)};
+function normT(){st.q.t.forEach((r,i)=>{const o=tubOpts(i);if(o.length&&!o.includes(r.s))r.s=o.slice().sort((x,y)=>sz(y)-sz(x))[0]})}
+const optHTML=(opts,v)=>opts.map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${esc(inch(o))}</option>`).join('');
+function tubSel(){normT();st.q.t.forEach((r,i)=>{const s=$('qs-t'+i);if(s)s.innerHTML=optHTML(tubOpts(i),r.s)})}
 function renderQ(){
+  normT();
   for(const k of ['c','t']){
-    const list=st.q[k],opts=i=>k==='c'?casOpts(i):TUB;
+    const list=st.q[k],opts=i=>k==='c'?casOpts(i):tubOpts(i);
     $('q'+k).innerHTML=list.map((r,i)=>`<div class="qr"><span class="fr" id="fr-${k}${i}"></span>
-<select id="qs-${k}${i}" data-k="${k}" data-i="${i}" aria-label="${QN[k]} ${i+1}">${opts(i).map(o=>`<option value="${esc(o)}"${o===r.s?' selected':''}>${esc(inch(o))}</option>`).join('')}</select>
+<select id="qs-${k}${i}" data-k="${k}" data-i="${i}" aria-label="${QN[k]} ${i+1}">${optHTML(opts(i),r.s)}</select>
 <input id="qd-${k}${i}" data-k="${k}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="إلى عمق" aria-label="${QN[k]} ${i+1} إلى عمق" value="${fl(toU(r.d))}">
 <button type="button" class="x" data-k="${k}" data-i="${i}" aria-label="حذف ${QN[k]} ${i+1}"${list.length<2?' disabled':''}>×</button></div>`).join('');
     $('q'+k+'a').disabled=list.length>=MAXQ||(k==='c'&&!casOpts(list.length).length);
@@ -310,7 +317,7 @@ qf.addEventListener('input',e=>{
   const el=e.target,k=el.dataset.k,i=+el.dataset.i;if(!k)return;
   if(el.classList.contains('bad'))clearErr();
   if(el.tagName==='SELECT'){st.q[k][i].s=el.value;if(k==='c'){normC();renderQ();$('qs-c'+i).focus()}}
-  else{const v=parseFloat(el.value.replace(/,/g,''));st.q[k][i].d=v>0?toFt(v):0;froms()}
+  else{const v=parseFloat(el.value.replace(/,/g,''));st.q[k][i].d=v>0?toFt(v):0;froms();tubSel()}
   save();
 });
 qf.addEventListener('click',e=>{
@@ -323,9 +330,10 @@ qf.addEventListener('submit',e=>{
   clearErr();
   const secs=k=>{let top=0;const out=[];for(const [i,r] of st.q[k].entries()){if(!(r.d>0))continue;
     if(r.d<=top)return{err:`عمق ${QN[k]} ${inch(r.s)} لازم يكون أكبر من ${fl(toU(top))} ${st.u}.`,k,i};
-    out.push({s:r.s,a:top,b:r.d});top=r.d}return{out}};
+    out.push({s:r.s,a:top,b:r.d,i});top=r.d}return{out}};
   const C=secs('c'),T=secs('t'),E=C.err?C:T.err?T:null;
   if(E){showErr(E.k,E.i,E.err);return}
+  for(const t of T.out)for(const c of C.out)if(t.a<c.b&&t.b>c.a&&sz(t.s)>=sz(c.s)){showErr('t',t.i,`Tubing ${inch(t.s)} لازم يكون أصغر من Casing ${inch(c.s)}.`);return}
   if(!C.out.length&&!T.out.length){showErr('c',0,'اكتب العمق أولاً.');return}
   push();st.p=st.p.map(()=>0);st.a=st.a.map(()=>0);
   for(const s of T.out)st.p[TUB.indexOf(s.s)]+=s.b-s.a;
