@@ -57,6 +57,9 @@ legend small{font-weight:400;color:#b5c4cf;font-size:14px}
 .qrows{display:grid;gap:6px}
 .qr{display:grid;grid-template-columns:3.4em minmax(0,1.1fr) minmax(0,1fr) 44px;gap:6px;align-items:center}
 .qr select{direction:ltr;text-align:left}
+/* casing rows hold the long Excel names ("9 5/8" / 3 1/2" DP"): Casing and Tubing each take the full width, casing gets a wider list */
+.quick fieldset{grid-column:1/-1}
+#qc .qr{grid-template-columns:3.4em minmax(0,2fr) minmax(0,1fr) 44px}
 .fr{font-size:14px;color:#94a5b2;text-align:center;white-space:nowrap}
 .quick .x{padding:0;min-width:0;background:transparent;border-color:#40576a;color:#c9d5dd;font-size:20px;font-weight:400}
 .quick .x:disabled{opacity:.3;cursor:default}
@@ -109,6 +112,7 @@ button.flag{color:var(--warn);background:transparent;border:0;padding:0;min-widt
 .top{display:flex;flex-direction:column;margin-top:14px}.top>div{order:1}svg.well{order:2;max-height:none}
 .brand{margin-bottom:14px;padding-bottom:12px}
 .quick{grid-template-columns:minmax(0,1fr)}
+#qc .qr{grid-template-columns:3.4em minmax(0,1fr) 44px}#qc .qr .fr{grid-row:1/3}#qc .qr select{grid-column:2/4}
 .fig{padding:10px 8px}.fig span,.fig small{font-size:13px}.fig b{font-size:20px}.fig b em{font-size:13px}
 .phone{display:inline-flex;align-items:center}
 table{font-size:14px}.stack thead{display:none}
@@ -274,29 +278,34 @@ function draw(T){
 // quick entry: up to 3 casing and 3 tubing sections, each from the previous depth down to its own depth (ft stored)
 // size in inches from "9 5/8" etc.
 const sz=t=>{const m=/^(\d+)(?: (\d)\/(\d))?/.exec(t);return m?+m[1]+(m[2]?m[2]/m[3]:0):0};
-const CAS=[...new Set(ANN.map(r=>r.c))].sort((x,y)=>sz(y)-sz(x)),TUB=PIPE.map(p=>p.t),MAXQ=3;
+// casing rows pick one row of the Excel annulus table: key "casing|tubing" ("7|" = casing only)
+const CK=ANN.map(r=>r.c+'|'+r.t),TUB=PIPE.map(p=>p.t),MAXQ=3;
+const cOf=k=>String(k).split('|')[0],tOf=k=>String(k).split('|')[1]||'';
 const inch=t=>t.replace(/^(\d+(?: \d\/\d)?)/,'$1"');
-// each casing row must be smaller than the row before it
-const casOpts=i=>i?CAS.filter(o=>sz(o)<sz(st.q.c[i-1].s)):CAS;
-function normC(){const l=st.q.c;for(let i=1;i<l.length;i++){const o=casOpts(i);if(!o.length){l.length=i;break}if(!o.includes(l[i].s))l[i].s=o[0]}}
-const defQ=()=>({c:[{s:'9 5/8',d:0}],t:[{s:'4 1/2',d:0}]});
+const clbl=k=>inch(cOf(k))+(tOf(k)?' / '+inch(tOf(k)):'');
+// each casing row must be a smaller casing than the row before it
+const casOpts=i=>i?CK.filter(k=>sz(cOf(k))<sz(cOf(st.q.c[i-1].s))):CK;
+// default for a new row: the biggest allowed casing, with the same tubing as the row before when the table has it
+function nextC(i){const o=casOpts(i);if(!o.length)return null;const m=Math.max(...o.map(k=>sz(cOf(k)))),b=o.filter(k=>sz(cOf(k))===m),p=i?tOf(st.q.c[i-1].s):'';return b.find(k=>tOf(k)===p)||b[0]}
+function normC(){const l=st.q.c;for(let i=0;i<l.length;i++){const o=casOpts(i);if(!o.length){l.length=i;break}if(!o.includes(l[i].s))l[i].s=i?nextC(i):'9 5/8|4 1/2'}}
+const defQ=()=>({c:[{s:'9 5/8|4 1/2',d:0}],t:[{s:'4 1/2',d:0}]});
 if(!st.q||!st.q.c||!st.q.t)st.q=defQ();
 normC();
 const toU=ft=>st.u==='ft'?ft:ft/F,toFt=v=>st.u==='ft'?v:v*F;
 const QN={c:'Casing',t:'Tubing'};
 // tubing must be smaller than the casing it starts in (by depth; first casing when no depths yet)
 function casFor(i){const top=i?st.q.t[i-1].d:0,c=st.q.c;if(!c.some(r=>r.d>0))return c[0].s;const r=c.find(r=>r.d>top);return(r||c[c.length-1]).s}
-// only sizes smaller than that casing and listed with it in the Excel table
-const tubOpts=i=>{const c=casFor(i),m=sz(c),o=TUB.filter(o=>sz(o)<m);const t=o.filter(o=>ANN.some(r=>r.c===c&&r.t===o));return t.length?t:o};
+// tubing sizes smaller than that casing
+const tubOpts=i=>{const m=sz(cOf(casFor(i)));return TUB.filter(o=>sz(o)<m)};
 function normT(){st.q.t.forEach((r,i)=>{const o=tubOpts(i);if(o.length&&!o.includes(r.s))r.s=o.slice().sort((x,y)=>sz(y)-sz(x))[0]})}
-const optHTML=(opts,v)=>opts.map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${esc(inch(o))}</option>`).join('');
+const optHTML=(opts,v,lab=inch)=>opts.map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${esc(lab(o))}</option>`).join('');
 function tubSel(){normT();st.q.t.forEach((r,i)=>{const s=$('qs-t'+i);if(s)s.innerHTML=optHTML(tubOpts(i),r.s)})}
 function renderQ(){
   normT();
   for(const k of ['c','t']){
     const list=st.q[k],opts=i=>k==='c'?casOpts(i):tubOpts(i);
     $('q'+k).innerHTML=list.map((r,i)=>`<div class="qr"><span class="fr" id="fr-${k}${i}"></span>
-<select id="qs-${k}${i}" data-k="${k}" data-i="${i}" aria-label="${QN[k]} ${i+1}">${optHTML(opts(i),r.s)}</select>
+<select id="qs-${k}${i}" data-k="${k}" data-i="${i}" aria-label="${QN[k]} ${i+1}">${optHTML(opts(i),r.s,k==='c'?clbl:inch)}</select>
 <input id="qd-${k}${i}" data-k="${k}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="إلى عمق" aria-label="${QN[k]} ${i+1} إلى عمق" value="${fl(toU(r.d))}">
 <button type="button" class="x" data-k="${k}" data-i="${i}" aria-label="حذف ${QN[k]} ${i+1}"${list.length<2?' disabled':''}>×</button></div>`).join('');
     $('q'+k+'a').disabled=list.length>=MAXQ||(k==='c'&&!casOpts(list.length).length);
@@ -326,34 +335,27 @@ qf.addEventListener('input',e=>{
 });
 qf.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.type==='submit')return;
-  if(b.classList.contains('add')){const k=b.id[1],l=st.q[k];const o=k==='c'?casOpts(l.length):TUB;if(l.length<MAXQ&&o.length){l.push({s:k==='c'?o[0]:l[l.length-1].s,d:0});renderQ();$('qd-'+k+(l.length-1)).focus()}}
+  if(b.classList.contains('add')){const k=b.id[1],l=st.q[k];const o=k==='c'?casOpts(l.length):TUB;if(l.length<MAXQ&&o.length){l.push({s:k==='c'?nextC(l.length):l[l.length-1].s,d:0});renderQ();$('qd-'+k+(l.length-1)).focus()}}
   else if(b.classList.contains('x')){st.q[b.dataset.k].splice(+b.dataset.i,1);renderQ();save()}
 });
 qf.addEventListener('submit',e=>{
   e.preventDefault();
   clearErr();
   const secs=k=>{let top=0;const out=[];for(const [i,r] of st.q[k].entries()){if(!(r.d>0))continue;
-    if(r.d<=top)return{err:`عمق ${QN[k]} ${inch(r.s)} لازم يكون أكبر من ${fl(toU(top))} ${st.u}.`,k,i};
+    if(r.d<=top)return{err:`عمق ${QN[k]} ${k==='c'?clbl(r.s):inch(r.s)} لازم يكون أكبر من ${fl(toU(top))} ${st.u}.`,k,i};
     out.push({s:r.s,a:top,b:r.d,i});top=r.d}return{out}};
   const C=secs('c'),T=secs('t'),E=C.err?C:T.err?T:null;
   if(E){showErr(E.k,E.i,E.err);return}
-  for(const t of T.out)for(const c of C.out)if(t.a<c.b&&t.b>c.a&&sz(t.s)>=sz(c.s)){showErr('t',t.i,`Tubing ${inch(t.s)} لازم يكون أصغر من Casing ${inch(c.s)}.`);return}
+  for(const t of T.out)for(const c of C.out)if(t.a<c.b&&t.b>c.a&&sz(t.s)>=sz(cOf(c.s))){showErr('t',t.i,`Tubing ${inch(t.s)} لازم يكون أصغر من Casing ${inch(cOf(c.s))}.`);return}
   if(!C.out.length&&!T.out.length){showErr('c',0,'اكتب العمق أولاً.');return}
   push();st.p=st.p.map(()=>0);st.a=st.a.map(()=>0);
   for(const s of T.out)st.p[TUB.indexOf(s.s)]+=s.b-s.a;
-  const cmax=C.out.length?C.out[C.out.length-1].b:0,miss=[];
-  const cuts=[...new Set([0,...C.out.map(s=>s.b),...T.out.map(s=>s.b)])].sort((x,y)=>x-y);
-  for(let j=1;j<cuts.length;j++){
-    const a=cuts[j-1],b=cuts[j];if(b>cmax)break;
-    const c=C.out.find(s=>a>=s.a&&b<=s.b),t=T.out.find(s=>a>=s.a&&b<=s.b);
-    const ai=ANN.findIndex(r=>r.c===c.s&&r.t===(t?t.s:''));
-    if(ai<0){miss.push(`${inch(c.s)} / ${t?inch(t.s):'بدون Tubing'} من ${fl(toU(a))||0} إلى ${fl(toU(b))}`);continue}
-    st.a[ai]+=b-a;
-  }
+  // annulus: each casing row uses its own Excel row over its own depth range
+  const cmax=C.out.length?C.out[C.out.length-1].b:0;
+  for(const c of C.out)st.a[CK.indexOf(c.s)]+=c.b-c.a;
   fillInputs();const R=calc();
   let msg=`تم: Pipe ${f2(R.p.b)} bbl · Annulus ${f2(R.a.b)} bbl · Total hole ${f2(R.p.b+R.a.b)} bbl.`;
   if(T.out.length&&T.out[T.out.length-1].b>cmax&&C.out.length)msg+=' تنبيه: الـ Tubing أعمق من الـ Casing، والجزء الأعمق ما انحسب له Annulus.';
-  if(miss.length)msg+=' غير موجود في الجدول (ما انحسب): '+miss.join('، ')+'.';
   $('qmsg').textContent=msg;
 });
 $('uft').onclick=()=>{st.u='ft';fillInputs();calc()};
