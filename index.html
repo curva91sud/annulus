@@ -283,7 +283,8 @@ const toU=ft=>st.u==='ft'?ft:ft/F,toFt=v=>st.u==='ft'?v:v*F;
 const QN={c:'Casing',t:'Tubing'};
 // tubing must be smaller than the casing it starts in (by depth; first casing when no depths yet)
 function casFor(i){const top=i?st.q.t[i-1].d:0,c=st.q.c;if(!c.some(r=>r.d>0))return c[0].s;const r=c.find(r=>r.d>top);return(r||c[c.length-1]).s}
-const tubOpts=i=>{const m=sz(casFor(i));return TUB.filter(o=>sz(o)<m)};
+// only sizes smaller than that casing and listed with it in the Excel table
+const tubOpts=i=>{const c=casFor(i),m=sz(c),o=TUB.filter(o=>sz(o)<m);const t=o.filter(o=>ANN.some(r=>r.c===c&&r.t===o));return t.length?t:o};
 function normT(){st.q.t.forEach((r,i)=>{const o=tubOpts(i);if(o.length&&!o.includes(r.s))r.s=o.slice().sort((x,y)=>sz(y)-sz(x))[0]})}
 const optHTML=(opts,v)=>opts.map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${esc(inch(o))}</option>`).join('');
 function tubSel(){normT();st.q.t.forEach((r,i)=>{const s=$('qs-t'+i);if(s)s.innerHTML=optHTML(tubOpts(i),r.s)})}
