@@ -32,7 +32,13 @@ header.band{background:var(--band);color:#eef3f6;padding-bottom:0}
 .brand span{display:block;color:#b5c4cf;font-family:"IBM Plex Sans",sans-serif;font-size:14px;letter-spacing:.02em}
 h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:700}
 header p{margin:0;color:#b5c4cf;max-width:62ch}
-.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(18px,3vw,40px);margin-top:22px;align-items:end}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(18px,3vw,40px);margin-top:22px;align-items:start}
+.ubar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;color:#c9d5dd}
+.ubar .seg{border-color:#40576a}
+.ubar .seg button{color:#eef3f6}
+.qtools{grid-column:1/-1;display:flex;gap:10px;justify-content:center}
+.qtools button{background:transparent;border-color:#40576a;color:#eef3f6;min-width:96px}
+.qtools button:disabled{opacity:.45;cursor:default}
 svg.well{width:100%;height:auto;display:block}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#2e4252;border-radius:10px 10px 0 0;overflow:hidden}
 .fig{background:#24384a;padding:14px 16px}
@@ -41,7 +47,7 @@ svg.well{width:100%;height:auto;display:block}
 .fig small{display:block;color:#b5c4cf;font-size:14px;direction:ltr;text-align:right}
 .fig span{font-size:14px;color:#d7e1e8}
 .fig.a b{color:#ff9a5c}.fig.p b{color:#7cc0ff}
-.quick{background:#24384a;margin-top:1px;padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.quick{background:#24384a;margin-top:1px;padding:16px;border-radius:0 0 10px 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
 .quick .go{grid-column:1/-1}
 fieldset{border:1px solid #40576a;border-radius:10px;padding:6px 10px 10px;margin:0;display:grid;gap:6px;color:#c9d5dd}
 legend{padding:0 6px;font-weight:600;color:#eef3f6}
@@ -121,6 +127,13 @@ table{font-size:14px}.stack thead{display:none}
   <div class="top">
     <svg class="well" id="well" direction="ltr" style="direction:ltr" viewBox="0 0 400 420" role="img" aria-label="رسم للبئر مع مضخة Beam pump عليها شعار الشركة، يوضح الـ Casing والـ Tubing والـ Annulus"></svg>
     <div>
+      <div class="ubar">
+        <span id="ul">وحدة إدخال الطول:</span>
+        <span class="seg" role="group" aria-labelledby="ul">
+          <button type="button" id="uft" aria-pressed="true">ft</button>
+          <button type="button" id="um" aria-pressed="false">m</button>
+        </span>
+      </div>
       <div class="figs">
         <div class="fig p"><span>Total pipe</span><b><span id="tp">0.00</span><em>bbl</em></b><small id="tpm">0.00 m³</small></div>
         <div class="fig a"><span>Total annulus</span><b><span id="ta">0.00</span><em>bbl</em></b><small id="tam">0.00 m³</small></div>
@@ -129,29 +142,17 @@ table{font-size:14px}.stack thead{display:none}
       <form class="quick" id="quick">
         <fieldset><legend>Casing <small>· إلى عمق (<span class="qu">ft</span>)</small></legend><div class="qrows" id="qc"></div><button type="button" class="add" id="qca">+ إضافة Casing</button></fieldset>
         <fieldset><legend>Tubing <small>· إلى عمق (<span class="qu">ft</span>)</small></legend><div class="qrows" id="qt"></div><button type="button" class="add" id="qta">+ إضافة Tubing</button></fieldset>
-        <button class="go" type="submit">إدخال سريع</button>
-        <p class="qmsg" id="qmsg" aria-live="polite">اكتب العمق ثم اضغط إدخال سريع.</p>
+        <button class="go" type="submit">Calculate</button>
+        <div class="qtools">
+          <button type="button" id="undo" disabled>Undo</button>
+          <button type="button" id="clear">Clear all</button>
+        </div>
+        <p class="qmsg" id="qmsg" aria-live="polite">اكتب العمق ثم اضغط Calculate.</p>
       </form>
     </div>
   </div>
 </div></header>
 
-<main class="band"><div class="in">
-  <div class="bar">
-    <div>
-      <span id="ul">وحدة إدخال الطول:</span>
-      <span class="seg" role="group" aria-labelledby="ul">
-        <button type="button" id="uft" aria-pressed="true">ft</button>
-        <button type="button" id="um" aria-pressed="false">m</button>
-      </span>
-    </div>
-    <div class="tools">
-      <button type="button" id="copy">نسخ الملخص</button>
-      <button type="button" id="undo" disabled>تراجع</button>
-      <button type="button" id="clear">مسح الكل</button>
-    </div>
-  </div>
-</div></main>
 <footer class="band foot"><div class="in">Developed by <b>Almonther Alamri</b></div></footer>
 <div class="toast" id="toast" role="status"></div>
 
@@ -356,15 +357,8 @@ qf.addEventListener('submit',e=>{
 $('uft').onclick=()=>{st.u='ft';fillInputs();calc()};
 $('um').onclick=()=>{st.u='m';fillInputs();calc()};
 $('undo').onclick=()=>{const s=hist.pop();if(s){st=JSON.parse(s);fillInputs();calc()}$('undo').disabled=!hist.length};
-$('clear').onclick=()=>{push();st.p=st.p.map(()=>0);st.a=st.a.map(()=>0);st.q=defQ();$('qmsg').textContent='';fillInputs();calc();toast('تم المسح. اضغط تراجع للاستعادة.')};
+$('clear').onclick=()=>{push();st.p=st.p.map(()=>0);st.a=st.a.map(()=>0);st.q=defQ();$('qmsg').textContent='';fillInputs();calc();toast('تم المسح. اضغط Undo للاستعادة.')};
 function toast(t,ms=2200){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),ms)}
-$('copy').onclick=async()=>{
-  const T=calc(),L=[];
-  const add=(list,k)=>list.forEach((r,i)=>{const ft=st[k][i];if(ft)L.push(`${r.s}: ${fl(ft)} ft (${fl(ft/F)} m) = ${f2(r.m3*ft/F)} m3 / ${f2(r.bb*ft)} bbl`)});
-  L.push('Al Khazain Oilfield Services - شركة الخزائن للخدمات النفطية','Annulus volume calculation','');L.push('Pipe volume');add(PIPE,'p');L.push(`Total pipe: ${f2(T.p.v)} m3 / ${f2(T.p.b)} bbl`,'','Annulus volume');add(ANN,'a');
-  L.push(`Total annulus: ${f2(T.a.v)} m3 / ${f2(T.a.b)} bbl`,'',`Total hole: ${f2(T.p.v+T.a.v)} m3 / ${f2(T.p.b+T.a.b)} bbl`);
-  try{await navigator.clipboard.writeText(L.join('\n'));toast('تم نسخ الملخص')}catch(e){toast('تعذّر النسخ في هذا المتصفح')}
-};
 fillInputs();calc();
 }
 </script>
